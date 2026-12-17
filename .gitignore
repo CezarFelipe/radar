@@ -22,3 +22,28 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# Claude Code: preferências pessoais, nunca versionar
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Segredos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Gradle (o wrapper em gradle/wrapper/ deve ser versionado)
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# npm / Angular
+node_modules/
+dist/
+.angular/
+
+# Metadados do gerenciador de arquivos (KDE) e do editor
+.directory
+.idea/

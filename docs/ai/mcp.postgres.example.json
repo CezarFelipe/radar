@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "radar-postgres": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres",
+        "${RADAR_DB_READONLY_URL:-postgresql://radar_ro:radar_ro@postgres:5432/radar_estoque}"
+      ]
+    }
+  }
+}

@@ -1,0 +1,50 @@
+name: radar-devcontainer
+
+services:
+  workspace:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: sleep infinity
+    volumes:
+      # ":z" relabel para SELinux (Fedora/RHEL); ignorado em hosts sem SELinux.
+      - ..:/workspaces/radar:z
+      - radar-gradle:/home/vscode/.gradle
+      - radar-claude:/home/vscode/.claude
+    environment:
+      RADAR_DB_HOST: postgres
+      RADAR_DB_PORT: "5432"
+      # Testcontainers sobe contêineres no daemon do host (docker-outside-of-docker):
+      # eles precisam ser alcançados pelo host, não por localhost do workspace.
+      TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Uma instância PostgreSQL local com um banco e um usuário por serviço
+  # (database per service). Ver postgres/init/01-databases.sh.
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      # Credencial descartável, só para desenvolvimento local.
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - radar-pgdata:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro,z
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    ports:
+      # Só em loopback: DBeaver/Postman no host acessam sem expor na rede.
+      - "127.0.0.1:5432:5432"
+
+volumes:
+  radar-gradle:
+  radar-claude:
+  radar-pgdata:
